@@ -35,3 +35,7 @@ build/*
 .vscode/*
 .idea/*
 cmake-build-debug/*
+!build/uav_circle_fly_example
+!build/uav_controller_node
+!build/go_to_example
+
