@@ -22,6 +22,8 @@ int main(int argc, char **argv)
 		desPose.pose.position.y = circleRadius * std::sin(counter);
 		desPosePub.publish(desPose);
 		counter += counterStep;
+		ros::spinOnce();
+        rate.sleep();
 
 	}
 
