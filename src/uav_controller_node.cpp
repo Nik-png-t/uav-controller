@@ -10,7 +10,7 @@ int main(int argc, char **argv)
 	ros::Rate 				rate(30);
 	double dt = 0.01;
 	double stack_time = 0.01;
-	const std::string b = "UavController";
+	const std::string b = "";
 	// Тут нужно создать экземпляр класса системы управления БЛА
 	UavController UavController(n, b);
 	for(int i = 0; ros::ok() && i > 0; --i){

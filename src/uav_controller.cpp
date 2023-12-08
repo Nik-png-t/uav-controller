@@ -70,12 +70,12 @@ void	UavController::rosNodeInit()
 {
 	// здесь должна быть инициализация объектов издателя и подписчика для получения информации из необходимых топиков
 	// пример инициализации подписки на топик желаемого положения ЛА
-	needPositionSub = n.subscribe<geometry_msgs::PoseStamped>("vehicle/desPose", 10, &UavController::desiredPositionCallback, this);
-	stateSub = n.subscribe<mavros_msgs::State>("mavros/state", 10, &UavController::uavStateCallback, this);
-	localPositionSub = n.subscribe<geometry_msgs::PoseStamped>("mavros/local_position/pose", 10, &UavController::bodyPositionCallback, this);
-	setPointPub = n.advertise<mavros_msgs::PositionTarget>("/mavros/setpoint_raw/local", 10, this);
-	setModeClient = n.serviceClient<mavros_msgs::SetMode>("mavros/set_mode");
-	arming_client = n.serviceClient<mavros_msgs::CommandBool>("mavros/cmd/arming");
+	needPositionSub = n.subscribe<geometry_msgs::PoseStamped>(uavName +"vehicle/desPose", 10, &UavController::desiredPositionCallback, this);
+	stateSub = n.subscribe<mavros_msgs::State>(uavName + "mavros/state", 10, &UavController::uavStateCallback, this);
+	localPositionSub = n.subscribe<geometry_msgs::PoseStamped>(uavName + "mavros/local_position/pose", 10, &UavController::bodyPositionCallback, this);
+	setPointPub = n.advertise<mavros_msgs::PositionTarget>(uavName + "/mavros/setpoint_raw/local", 10, this);
+	setModeClient = n.serviceClient<mavros_msgs::SetMode>(uavName + "mavros/set_mode");
+	arming_client = n.serviceClient<mavros_msgs::CommandBool>(uavName + "mavros/cmd/arming");
 }
 
 void  UavController::uavStateCallback(const mavros_msgs::State::ConstPtr& msg)

@@ -30,11 +30,13 @@ add_library(control_sys_lib STATIC src/uav_controller.cpp)
 # нода для запуска навигационной системы
 add_executable(uav_circle_fly_example src/uav_circle_fly_example.cpp)
 add_executable(uav_controller_node src/uav_controller_node.cpp)
+add_executable(group_uav_controller_node src/group_uav_controller_node.cpp)
 # пример с полетом БЛА(взаимодействие с аппаратом, управление целевым положением)
 add_executable(go_to_example examples/simple_flight_example.cpp)
 
 # libraris link for visual navigation system
 target_link_libraries(uav_circle_fly_example ${catkin_LIBRARIES})
 target_link_libraries(uav_controller_node  control_sys_lib ${catkin_LIBRARIES})
+target_link_libraries(group_uav_controller_node  control_sys_lib ${catkin_LIBRARIES})
 
 target_link_libraries(go_to_example  ${catkin_LIBRARIES})
