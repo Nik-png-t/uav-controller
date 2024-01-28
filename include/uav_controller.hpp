@@ -30,7 +30,7 @@ class UavController
 	public:
 		ros::NodeHandle		n;
 
-		UavController(const ros::NodeHandle &n, const std::string &uavName);
+		UavController(const ros::NodeHandle &n, const std::string &uavName, double x_start=0, double y_start=0, double z_start=0);
 
 		/**
 		 * @brief Метод переводит аппарат в состояние arm/disarm
@@ -53,6 +53,8 @@ class UavController
 		 */
 		void    						calculateAndSendSetpoint(double dt);
 	private:
+		double                          x_start, y_start, z_start, siny_cosp, cosy_cosp;
+		geometry_msgs::Quaternion 		q;
 		PID 							pidX;
 		PID 							pidY;
 		PID 							pidZ;
@@ -60,10 +62,10 @@ class UavController
 		PID 							pidpitch;
 		PID 							pidW;
 		std::string 					uavName;
-		geometry_msgs::PoseStamped		bodyPose;
+		geometry_msgs::PoseStamped		currentPoseLocal;
 		mavros_msgs::PositionTarget		setPoint; // объект сообщения для задающего воздействия
 		mavros_msgs::State				currentState; // объект сообщения о состоянии аппарата
-		geometry_msgs::PoseStamped		currentPoseLocal; // объект сообщения о положении и ориентации
+		geometry_msgs::PoseStamped		desirePoseLocal; // объект сообщения о положении и ориентации
 		ros::Publisher					setPointPub;
 		ros::Subscriber					localPositionSub;
 		ros::Subscriber					stateSub;

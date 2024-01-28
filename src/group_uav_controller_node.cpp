@@ -12,18 +12,18 @@ int main(int argc, char **argv)
 	double stack_time = 0.01;
 	const std::string b = "uav";
 	// Тут нужно создать экземпляр класса системы управления БЛА
-	UavController UavController0(n, "uav0/");
-    UavController UavController1(n, "uav1/");
-    UavController UavController2(n, "uav2/");
-    UavController UavController3(n, "uav3/");
-    UavController UavController4(n, "uav4/");
+	UavController *a  = new UavController(n, "uav0/", 0, 0, 0);
+    UavController *a2 = new UavController(n, "uav1/", 1, 0, 0);
+    UavController *a3 = new UavController(n, "uav2/", 2, 0, 0);
+    UavController *a4 = new UavController(n, "uav3/", 3, 0, 0);
+    UavController *a5 = new UavController(n, "uav4/", 4, 0, 0);
     // preflight setup
 	for(int i = 0; ros::ok() && i > 0; --i){
-        UavController0.calculateAndSendSetpoint(dt);
-        UavController1.calculateAndSendSetpoint(dt);
-        UavController2.calculateAndSendSetpoint(dt);
-        UavController3.calculateAndSendSetpoint(dt);
-        UavController4.calculateAndSendSetpoint(dt);
+        (*a).calculateAndSendSetpoint(dt);
+        (*a2).calculateAndSendSetpoint(dt);
+        (*a3).calculateAndSendSetpoint(dt);
+        (*a4).calculateAndSendSetpoint(dt);
+        (*a5).calculateAndSendSetpoint(dt);
         ros::spinOnce();
         rate.sleep();
 	}
@@ -31,21 +31,22 @@ int main(int argc, char **argv)
 	while(ros::ok())
 	{
 		if((ros::Time::now() - last_request > ros::Duration(5.0))){
-            UavController0.arm(true);
-            UavController1.arm(true);
-            UavController2.arm(true);
-            UavController3.arm(true);
-            UavController4.arm(true);
+            (*a).arm(true);
+            (*a2).arm(true);
+            (*a3).arm(true);
+            (*a4).arm(true);
+            (*a5).arm(true);
             last_request = ros::Time::now();
         }
 
 		// В этом цикле нужно делать шаг работы вашей системы управления
 		// 
-		UavController0.calculateAndSendSetpoint(stack_time);
-        UavController1.calculateAndSendSetpoint(stack_time);
-        UavController2.calculateAndSendSetpoint(stack_time);
-        UavController3.calculateAndSendSetpoint(stack_time);
-        UavController4.calculateAndSendSetpoint(stack_time);
+		(*a).calculateAndSendSetpoint(stack_time);
+        (*a2).calculateAndSendSetpoint(stack_time);
+        (*a3).calculateAndSendSetpoint(stack_time);
+        (*a4).calculateAndSendSetpoint(stack_time);
+        (*a5).calculateAndSendSetpoint(stack_time);
+        
 		dt += stack_time;
 		ros::spinOnce();
         rate.sleep();
