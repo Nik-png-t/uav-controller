@@ -7,7 +7,7 @@ int main(int argc, char **argv)
 	ros::init(argc, argv, "uav_controller_node");
 	ros::NodeHandle n;
 	geometry_msgs::PoseStamped		desPose;
-	ros::Rate 				rate(60);
+	ros::Rate 				rate(30);
 	double dt = 0.01;
 	double stack_time = 0.01;
 	const std::string b = "";

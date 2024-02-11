@@ -39,12 +39,12 @@ UavController::UavController(const ros::NodeHandle &n, const std::string &uavNam
 	this->z_start = z_start;
 	rosNodeInit();
 	setPointTypeInit();
-	this->pidX = PID(2, 0, 8, 1000); // 2, 8.5
-	this->pidY = PID(2, 0, 8, 1000); 
-	this->pidZ = PID(1.6, 0.3, 0.4, 1000); 
+	this->pidX = PID(2, 0, 2, 1000); // 1 0 4
+	this->pidY = PID(2, 0, 2, 1000); 
+	this->pidZ = PID(1.6, 0.3, 0.5, 1000); 
 	this->pidW = PID(1, 0.001, 0.001, 1000);
-	this->pidroll = PID(2, 13, 0, 1000);
-	this->pidpitch = PID(2, 13, 0, 1000); 
+	this->pidroll = PID(0, 75, 0.16, 1000); // 1.7, 60, 0.1
+	this->pidpitch = PID(0, 75, 0.16, 1000);  
 }
 
 void	UavController::arm(const bool cmd)
@@ -121,32 +121,32 @@ void	UavController::calculateAndSendSetpoint(double dt)
 
 	// desired yaw
     double yaw_desired = desirePoseLocal.pose.orientation.w;
-	if (yaw_desired < 180){
-		yaw_desired = -yaw_desired;
+	if (yaw_desired >= 180){
+		yaw_desired = yaw_desired-360;
 	}
-	else{yaw_desired -= 180;}
-	cout << "yaw: " << yaw  << ", yaw desired: " << yaw_desired/180*M_PI << endl;
+	//cout << "yaw: " << yaw  << ", yaw desired: " << yaw_desired/180*M_PI << endl;
 
 	// set position
 	pidX.setDesiredPosition(desirePoseLocal.pose.position.x); 
 	pidY.setDesiredPosition(desirePoseLocal.pose.position.y);
 	pidZ.setDesiredPosition(desirePoseLocal.pose.position.z);
 	pidW.setDesiredPosition(yaw_desired/180*M_PI);	
-
 	// PID control angle
-	double pitch_desired = pidX.pid(currentPoseLocal.pose.position.x, dt)/100;
-	double roll_desired = pidY.pid(currentPoseLocal.pose.position.y, dt)/100;
+	double pitch_desired = pidX.pid(currentPoseLocal.pose.position.x, dt)/1000;
+	double roll_desired = pidY.pid(currentPoseLocal.pose.position.y, dt)/1000;
 	double velocityZ = pidZ.pid(currentPoseLocal.pose.position.z, dt);
 	double velocityW = pidW.pid(yaw, dt);
-
 	// set angle
-	pidpitch.setDesiredPosition(pitch_desired);//*cos(yaw/180*M_PI) + roll_desired*sin(yaw/180*M_PI));
-	pidroll.setDesiredPosition(roll_desired);//*cos(yaw/180*M_PI) + pitch_desired*sin(yaw/180*M_PI));
-
+	pidpitch.setDesiredPosition(pitch_desired*cos(yaw) + roll_desired*sin(yaw));
+	pidroll.setDesiredPosition(roll_desired*cos(yaw) + pitch_desired*sin(yaw));
+	
+	cout <<"Desired Angle: " <<  pitch_desired << " " << roll_desired << endl;
+	cout <<"Current Angle: " << pitch << " " << roll << endl;
 	// PID control velocity
-	double velocityX = pidpitch.pid(pitch*cos(yaw) + roll*sin(yaw), dt);
-	double velocityY = pidroll.pid(roll*cos(yaw) + pitch*sin(yaw), dt);
-
+	double velocityX = pidpitch.pid((-roll), dt);
+	
+	double velocityY = pidroll.pid((pitch), dt);
+	cout << "Velocity: " << velocityX <<  " " << velocityY << endl;
 	// set
 	setPoint.velocity.x = velocityX;
 	setPoint.velocity.y = velocityY;
