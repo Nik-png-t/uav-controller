@@ -39,12 +39,12 @@ UavController::UavController(const ros::NodeHandle &n, const std::string &uavNam
 	this->z_start = z_start;
 	rosNodeInit();
 	setPointTypeInit();
-	this->pidX = PID(2, 0, 2, 1000); // 1 0 4
-	this->pidY = PID(2, 0, 2, 1000); 
+	this->pidX = PID(30, 0, 0, 1000); // 1 0 4
+	this->pidY = PID(30, 0, 0, 1000); 
 	this->pidZ = PID(1.6, 0.3, 0.5, 1000); 
 	this->pidW = PID(1, 0.001, 0.001, 1000);
-	this->pidroll = PID(0, 75, 0.16, 1000); // 1.7, 60, 0.1
-	this->pidpitch = PID(0, 75, 0.16, 1000);  
+	this->pidroll = PID(1, 0, 0, 1000); // 1.7, 60, 0.1
+	this->pidpitch = PID(1, 0, 0, 1000);  
 }
 
 void	UavController::arm(const bool cmd)
