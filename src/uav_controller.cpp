@@ -132,20 +132,20 @@ void	UavController::calculateAndSendSetpoint(double dt)
 	pidZ.setDesiredPosition(desirePoseLocal.pose.position.z);
 	pidW.setDesiredPosition(yaw_desired/180*M_PI);	
 	// PID control angle
-	double pitch_desired = pidX.pid(currentPoseLocal.pose.position.x, dt)/1000;
-	double roll_desired = pidY.pid(currentPoseLocal.pose.position.y, dt)/1000;
+	double pitch_desired = pidX.pid(currentPoseLocal.pose.position.x, dt)/100;
+	double roll_desired = pidY.pid(currentPoseLocal.pose.position.y, dt)/100;
 	double velocityZ = pidZ.pid(currentPoseLocal.pose.position.z, dt);
 	double velocityW = pidW.pid(yaw, dt);
 	// set angle
-	pidpitch.setDesiredPosition(pitch_desired*cos(yaw) + roll_desired*sin(yaw));
-	pidroll.setDesiredPosition(roll_desired*cos(yaw) + pitch_desired*sin(yaw));
+	pidpitch.setDesiredPosition(pitch_desired);
+	pidroll.setDesiredPosition(roll_desired);
 	
 	cout <<"Desired Angle: " <<  pitch_desired << " " << roll_desired << endl;
-	cout <<"Current Angle: " << pitch << " " << roll << endl;
+	cout <<"Current Angle: " << pitch*cos(yaw) + roll*sin(yaw) << " " << -roll*cos(yaw) + pitch*sin(yaw) << endl;
 	// PID control velocity
-	double velocityX = pidpitch.pid((-roll), dt);
+	double velocityX = pidpitch.pid(pitch*cos(yaw) + roll*sin(yaw), dt);
 	
-	double velocityY = pidroll.pid((pitch), dt);
+	double velocityY = pidroll.pid(-roll*cos(yaw) + pitch*sin(yaw), dt);
 	cout << "Velocity: " << velocityX <<  " " << velocityY << endl;
 	// set
 	setPoint.velocity.x = velocityX;
@@ -183,5 +183,4 @@ void 	UavController::setPointTypeInit()
 	// присваевам наши параметры задающего воздействия полям класса нашего сообщения
 	setPoint.type_mask = setpointTypeMask;
 	setPoint.coordinate_frame = setpointCoordinateFrame;
-
 }

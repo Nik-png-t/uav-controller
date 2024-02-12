@@ -12,7 +12,7 @@ int main(int argc, char **argv)
 	double stack_time = 0.01;
 	const std::string b = "uav";
 	// Тут нужно создать экземпляр класса системы управления БЛА
-	UavController *a  = new UavController(n, "uav0/", 0, 0, 0);
+	UavController *a  = new UavController(n, "uav0/",);
     UavController *a2 = new UavController(n, "uav1/", 1, 0, 0);
     UavController *a3 = new UavController(n, "uav2/", 2, 0, 0);
     UavController *a4 = new UavController(n, "uav3/", 3, 0, 0);
