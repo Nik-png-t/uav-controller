@@ -124,7 +124,7 @@ void	UavController::calculateAndSendSetpoint(double dt)
 	if (yaw_desired >= 180){
 		yaw_desired = yaw_desired-360;
 	}
-	//cout << "yaw: " << yaw  << ", yaw desired: " << yaw_desired/180*M_PI << endl;
+	cout << "yaw: " << yaw  << ", yaw desired: " << yaw_desired/180*M_PI << endl;
 
 	// set position
 	pidX.setDesiredPosition(desirePoseLocal.pose.position.x); 
@@ -140,13 +140,13 @@ void	UavController::calculateAndSendSetpoint(double dt)
 	pidpitch.setDesiredPosition(pitch_desired);
 	pidroll.setDesiredPosition(roll_desired);
 	
-	cout <<"Desired Angle: " <<  pitch_desired << " " << roll_desired << endl;
-	cout <<"Current Angle: " << pitch*cos(yaw) + roll*sin(yaw) << " " << -roll*cos(yaw) + pitch*sin(yaw) << endl;
+	//cout <<"Desired Angle: " <<  pitch_desired << " " << roll_desired << endl;
+	//cout <<"Current Angle: " << pitch*cos(yaw) + roll*sin(yaw) << " " << -roll*cos(yaw) + pitch*sin(yaw) << endl;
 	// PID control velocity
 	double velocityX = pidpitch.pid(pitch*cos(yaw) + roll*sin(yaw), dt);
 	
 	double velocityY = pidroll.pid(-roll*cos(yaw) + pitch*sin(yaw), dt);
-	cout << "Velocity: " << velocityX <<  " " << velocityY << endl;
+	//cout << "Velocity: " << velocityX <<  " " << velocityY << endl;
 	// set
 	setPoint.velocity.x = velocityX;
 	setPoint.velocity.y = velocityY;
