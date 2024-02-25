@@ -28,7 +28,6 @@ int main(int argc, char **argv)
         }
 
 		// В этом цикле нужно делать шаг работы вашей системы управления
-		// 
 		UavController.calculateAndSendSetpoint(stack_time);
 		dt += stack_time;
 		ros::spinOnce();

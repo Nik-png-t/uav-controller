@@ -107,52 +107,48 @@ void	UavController::calculateAndSendSetpoint(double dt)
     double sinr_cosp = 2 * (q.w * q.x + q.y * q.z);
     double cosr_cosp = 1 - 2 * (q.x * q.x + q.y * q.y);
     double roll = std::atan2(sinr_cosp, cosr_cosp);
-
     // pitch (y-axis rotation)
     double sinp = std::sqrt(1 + 2 * (q.w * q.y - q.x * q.z));
     double cosp = std::sqrt(1 - 2 * (q.w * q.y - q.x * q.z));
     double pitch = 2 * std::atan2(sinp, cosp) - M_PI / 2;
-
 	// yaw (z-axis rotation)
 	siny_cosp = 2 * (q.w * q.z + q.x * q.y);
     cosy_cosp = 1 - 2 * (q.y * q.y + q.z * q.z);
     double yaw = atan2(siny_cosp, cosy_cosp);
 	
-
 	// desired yaw
     double yaw_desired = desirePoseLocal.pose.orientation.w;
 	if (yaw_desired >= 180){
 		yaw_desired = yaw_desired-360;
 	}
-	cout << "yaw: " << yaw  << ", yaw desired: " << yaw_desired/180*M_PI << endl;
 
 	// set position
 	pidX.setDesiredPosition(desirePoseLocal.pose.position.x); 
 	pidY.setDesiredPosition(desirePoseLocal.pose.position.y);
 	pidZ.setDesiredPosition(desirePoseLocal.pose.position.z);
 	pidW.setDesiredPosition(yaw_desired/180*M_PI);	
+
 	// PID control angle
 	double pitch_desired = pidX.pid(currentPoseLocal.pose.position.x, dt)/100;
 	double roll_desired = pidY.pid(currentPoseLocal.pose.position.y, dt)/100;
 	double velocityZ = pidZ.pid(currentPoseLocal.pose.position.z, dt);
 	double velocityW = pidW.pid(yaw, dt);
+
 	// set angle
 	pidpitch.setDesiredPosition(pitch_desired);
 	pidroll.setDesiredPosition(roll_desired);
-	
-	//cout <<"Desired Angle: " <<  pitch_desired << " " << roll_desired << endl;
-	//cout <<"Current Angle: " << pitch*cos(yaw) + roll*sin(yaw) << " " << -roll*cos(yaw) + pitch*sin(yaw) << endl;
+
 	// PID control velocity
 	double velocityX = pidpitch.pid(pitch*cos(yaw) + roll*sin(yaw), dt);
-	
 	double velocityY = pidroll.pid(-roll*cos(yaw) + pitch*sin(yaw), dt);
-	//cout << "Velocity: " << velocityX <<  " " << velocityY << endl;
+
 	// set
 	setPoint.velocity.x = velocityX;
 	setPoint.velocity.y = velocityY;
 	setPoint.velocity.z = velocityZ;
 	setPoint.yaw_rate = velocityW;
 	setPoint.header.stamp = ros::Time::now(); 
+
 	// publish
 	setPointPub.publish(setPoint);
 }
